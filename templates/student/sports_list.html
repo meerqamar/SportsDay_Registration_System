@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Browse Sports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-trophy text-gradient"></i> Browse Sports</h1>
+    <p>Explore available events and register before slots fill up</p>
+</div>
+
+<!-- Search Bar (Bonus Feature) -->
+<form method="GET" action="{{ url_for('browse_sports') }}">
+    <div class="search-bar">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="search" placeholder="Search by sport name or venue..."
+               value="{{ search if search else '' }}">
+    </div>
+</form>
+
+{% if sports %}
+    <div class="gap-grid grid-3">
+        {% for sport in sports %}
+            <div class="sport-card">
+                <div class="sport-icon">
+                    {% if 'cricket' in sport['name']|lower %}🏏
+                    {% elif 'badminton' in sport['name']|lower %}🏸
+                    {% elif 'tennis' in sport['name']|lower %}🏓
+                    {% elif 'basketball' in sport['name']|lower %}🏀
+                    {% elif 'football' in sport['name']|lower %}⚽
+                    {% else %}🎯
+                    {% endif %}
+                </div>
+                <div class="sport-name">{{ sport['name'] }}</div>
+                {% if sport['description'] %}
+                    <p style="color: var(--text-secondary); font-size: .9rem; margin-bottom: .75rem;">
+                        {{ sport['description'][:100] }}{% if sport['description']|length > 100 %}...{% endif %}
+                    </p>
+                {% endif %}
+                <div class="sport-meta">
+                    <span><i class="bi bi-geo-alt"></i> {{ sport['venue'] or 'TBA' }}</span>
+                    <span><i class="bi bi-calendar3"></i> {{ sport['event_date'] or 'TBA' }}</span>
+                    <span>
+                        <i class="bi bi-people"></i>
+                        {{ sport['max_players'] - slot_counts.get(sport['id'], 0) }} slots left
+                    </span>
+                </div>
+                <div class="sport-fee">PKR {{ "%.0f"|format(sport['fee']) }}</div>
+
+                {% if sport['id'] in registered_ids %}
+                    <span class="badge-status badge-approved" style="display:inline-flex; width:fit-content;">
+                        <i class="bi bi-check-circle"></i> Already Registered
+                    </span>
+                {% elif sport['max_players'] - slot_counts.get(sport['id'], 0) <= 0 %}
+                    <span class="badge-status badge-rejected" style="display:inline-flex; width:fit-content;">
+                        <i class="bi bi-x-circle"></i> Slots Full
+                    </span>
+                {% else %}
+                    <a href="{{ url_for('sport_detail', sport_id=sport['id']) }}" class="btn-primary-custom">
+                        <i class="bi bi-arrow-right"></i> View & Register
+                    </a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>No sports found</h3>
+        {% if search %}
+            <p>No results for "{{ search }}". Try a different search term.</p>
+        {% else %}
+            <p>No active sports available right now. Check back soon!</p>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

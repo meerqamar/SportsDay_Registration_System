@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Welcome, {{ session.get('user_name', 'Student') }}! 👋</h1>
+    <p>Here's your sports registration summary</p>
+</div>
+
+<!-- Summary Stat Cards -->
+<div class="gap-grid grid-3 mb-3">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">🏅</div>
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total Registrations</div>
+    </div>
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ pending }}</div>
+        <div class="stat-label">Pending Payments</div>
+    </div>
+    <div class="stat-card stat-success">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ approved }}</div>
+        <div class="stat-label">Approved Payments</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <a href="{{ url_for('browse_sports') }}" class="btn-primary-custom">
+        <i class="bi bi-trophy"></i> Browse Sports
+    </a>
+    <a href="{{ url_for('my_registrations') }}" class="btn-outline-custom">
+        <i class="bi bi-clipboard-check"></i> My Registrations
+    </a>
+</div>
+
+<!-- Recent Registrations -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history"></i> Recent Registrations
+    </div>
+    <div class="card-body" style="padding:0;">
+        {% if registrations %}
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Sport</th>
+                        <th>Fee</th>
+                        <th>Venue</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in registrations %}
+                    <tr>
+                        <td><strong>{{ r['sport_name'] }}</strong></td>
+                        <td>PKR {{ "%.0f"|format(r['fee']) }}</td>
+                        <td>{{ r['venue'] or 'TBA' }}</td>
+                        <td>{{ r['event_date'] or 'TBA' }}</td>
+                        <td>
+                            <span class="badge-status badge-{{ r['payment_status'] }}">
+                                {% if r['payment_status'] == 'pending' %}<i class="bi bi-hourglass-split"></i>
+                                {% elif r['payment_status'] == 'approved' %}<i class="bi bi-check-circle"></i>
+                                {% else %}<i class="bi bi-x-circle"></i>
+                                {% endif %}
+                                {{ r['payment_status'] }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r['payment_status'] == 'pending' and not r['payment_ref'] %}
+                                <a href="{{ url_for('payment', registration_id=r['id']) }}" class="btn-success-sm">
+                                    <i class="bi bi-credit-card"></i> Pay
+                                </a>
+                            {% elif r['payment_status'] == 'pending' %}
+                                <span style="color: var(--text-muted); font-size:.8rem;">Awaiting review</span>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size:.8rem;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🏟️</div>
+                <h3>No registrations yet</h3>
+                <p>Browse available sports and start registering!</p>
+                <a href="{{ url_for('browse_sports') }}" class="btn-primary-custom mt-2">
+                    <i class="bi bi-trophy"></i> Browse Sports
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

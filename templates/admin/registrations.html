@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}Registrations{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <h1><i class="bi bi-people text-gradient"></i> All Registrations</h1>
+        <p>Review and manage student registrations and payments</p>
+    </div>
+    <a href="{{ url_for('export_registrations') }}" class="btn-outline-custom"
+       style="border-color: var(--success); color: var(--success);">
+        <i class="bi bi-download"></i> Export CSV
+    </a>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" action="{{ url_for('admin_registrations') }}">
+    <div class="filter-bar">
+        <div class="form-group">
+            <label>Payment Status</label>
+            <select name="status" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Sport</label>
+            <select name="sport" onchange="this.form.submit()">
+                <option value="">All Sports</option>
+                {% for s in sports %}
+                    <option value="{{ s['name'] }}" {% if sport_filter == s['name'] %}selected{% endif %}>
+                        {{ s['name'] }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if status_filter or sport_filter %}
+            <a href="{{ url_for('admin_registrations') }}" class="btn-outline-custom" style="align-self:end;">
+                <i class="bi bi-x-lg"></i> Clear Filters
+            </a>
+        {% endif %}
+    </div>
+</form>
+
+<!-- Registrations Table -->
+<div class="card">
+    <div class="card-body" style="padding:0;">
+        {% if registrations %}
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>Sport</th>
+                            <th>Fee</th>
+                            <th>Transaction ID</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in registrations %}
+                        <tr>
+                            <td><strong>{{ r['student_name'] }}</strong></td>
+                            <td style="font-size:.85rem; color: var(--text-secondary);">{{ r['student_email'] }}</td>
+                            <td>{{ r['sport_name'] }}</td>
+                            <td>PKR {{ "%.0f"|format(r['fee']) }}</td>
+                            <td>
+                                {% if r['payment_ref'] %}
+                                    <code style="background:var(--bg-body); padding:.2rem .5rem; border-radius:4px; font-size:.8rem;">
+                                        {{ r['payment_ref'] }}
+                                    </code>
+                                {% else %}
+                                    <span style="color:var(--text-muted);">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge-status badge-{{ r['payment_status'] }}">
+                                    {% if r['payment_status'] == 'pending' %}<i class="bi bi-hourglass-split"></i>
+                                    {% elif r['payment_status'] == 'approved' %}<i class="bi bi-check-circle"></i>
+                                    {% else %}<i class="bi bi-x-circle"></i>
+                                    {% endif %}
+                                    {{ r['payment_status'] }}
+                                </span>
+                            </td>
+                            <td style="font-size:.85rem; color:var(--text-secondary);">
+                                {{ r['registered_at'][:16] }}
+                            </td>
+                            <td>
+                                <div style="display:flex; gap:.3rem;">
+                                    {% if r['payment_status'] != 'approved' %}
+                                        <form method="POST" action="{{ url_for('admin_update_payment', registration_id=r['id']) }}" style="display:inline;">
+                                            <input type="hidden" name="status" value="approved">
+                                            <button type="submit" class="btn-success-sm" title="Approve">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    {% if r['payment_status'] != 'rejected' %}
+                                        <form method="POST" action="{{ url_for('admin_update_payment', registration_id=r['id']) }}" style="display:inline;">
+                                            <input type="hidden" name="status" value="rejected">
+                                            <button type="submit" class="btn-danger-sm" title="Reject">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+                <div class="pagination-bar">
+                    {% if page > 1 %}
+                        <a href="{{ url_for('admin_registrations', page=page-1, status=status_filter, sport=sport_filter) }}">
+                            <i class="bi bi-chevron-left"></i> Prev
+                        </a>
+                    {% endif %}
+
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p == page %}
+                            <span class="page-current">{{ p }}</span>
+                        {% else %}
+                            <a href="{{ url_for('admin_registrations', page=p, status=status_filter, sport=sport_filter) }}">
+                                {{ p }}
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page < total_pages %}
+                        <a href="{{ url_for('admin_registrations', page=page+1, status=status_filter, sport=sport_filter) }}">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No registrations found</h3>
+                <p>{% if status_filter or sport_filter %}Try clearing your filters.{% else %}No students have registered yet.{% endif %}</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

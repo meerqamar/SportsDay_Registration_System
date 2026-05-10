@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="animation: fadeIn 0.8s ease-out;">
+    <h1>🏆 University Sports Day 2026</h1>
+    <p>Experience the thrill. Register for your favourite sports events, pay through JazzCash, and compete with fellow students. Let the games begin!</p>
+    <div class="hero-cta">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('browse_sports') }}" class="btn-hero btn-hero-primary">
+                <i class="bi bi-trophy"></i> Browse Sports
+            </a>
+            <a href="{{ url_for('student_dashboard') if session.get('user_role') == 'student' else url_for('admin_dashboard') }}" class="btn-hero btn-hero-outline">
+                <i class="bi bi-speedometer2"></i> My Dashboard
+            </a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn-hero btn-hero-primary">
+                <i class="bi bi-person-plus"></i> Register Now
+            </a>
+            <a href="{{ url_for('login') }}" class="btn-hero btn-hero-outline">
+                <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Active Sports -->
+<div class="page-header" style="animation: fadeIn 1.2s ease-out;">
+    <h2><i class="bi bi-calendar-event text-gradient"></i> Upcoming Events</h2>
+    <p>Browse through the exciting sports events available this year</p>
+</div>
+
+{% if sports %}
+    <div class="gap-grid grid-3">
+        {% for sport in sports %}
+            <div class="sport-card animate-fade-in">
+                <div class="sport-icon">
+                    {% if 'cricket' in sport['name']|lower %}🏏
+                    {% elif 'badminton' in sport['name']|lower %}🏸
+                    {% elif 'tennis' in sport['name']|lower %}🏓
+                    {% elif 'basketball' in sport['name']|lower %}🏀
+                    {% elif 'football' in sport['name']|lower %}⚽
+                    {% else %}🎯
+                    {% endif %}
+                </div>
+                <div class="sport-name">{{ sport['name'] }}</div>
+                <div class="sport-meta">
+                    <span><i class="bi bi-geo-alt"></i> {{ sport['venue'] or 'TBA' }}</span>
+                    <span><i class="bi bi-calendar3"></i> {{ sport['event_date'] or 'TBA' }}</span>
+                </div>
+                <div class="sport-fee">PKR {{ "%.0f"|format(sport['fee']) }}</div>
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('sport_detail', sport_id=sport['id']) }}" class="btn-primary-custom" style="width:100%; margin-top: auto;">
+                        <i class="bi bi-arrow-right"></i> View Details
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-outline-custom" style="width:100%; margin-top: auto;">
+                        <i class="bi bi-box-arrow-in-right"></i> Login to Register
+                    </a>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🏅</div>
+        <h3>No Events Available</h3>
+        <p>Check back soon for upcoming sports events!</p>
+    </div>
+{% endif %}
+{% endblock %}

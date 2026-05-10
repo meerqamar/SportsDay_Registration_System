@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-speedometer2 text-gradient"></i> Admin Dashboard</h1>
+    <p>Overview of Sports Day platform activity</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="gap-grid grid-4 mb-3" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+    </div>
+    <div class="stat-card stat-info">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-value">{{ total_sports }}</div>
+        <div class="stat-label">Total Sports</div>
+    </div>
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ total_registrations }}</div>
+        <div class="stat-label">Total Registrations</div>
+    </div>
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ pending_payments }}</div>
+        <div class="stat-label">Pending Payments</div>
+    </div>
+</div>
+
+<!-- Revenue Card -->
+<div class="card mb-3">
+    <div class="card-body" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <p style="color: var(--text-secondary); font-size:.85rem; margin-bottom:.25rem;">Revenue Collected (Approved)</p>
+            <h2 style="font-weight:900; color: var(--success);">
+                <i class="bi bi-currency-exchange"></i> PKR {{ "%.0f"|format(revenue) }}
+            </h2>
+        </div>
+        <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+            <a href="{{ url_for('admin_sports') }}" class="btn-primary-custom">
+                <i class="bi bi-trophy"></i> Manage Sports
+            </a>
+            <a href="{{ url_for('admin_registrations') }}" class="btn-outline-custom">
+                <i class="bi bi-people"></i> View Registrations
+            </a>
+            <a href="{{ url_for('export_registrations') }}" class="btn-outline-custom"
+               style="border-color: var(--success); color: var(--success);">
+                <i class="bi bi-download"></i> Export CSV
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-clock-history"></i> Recent Activity (Last 10 Registrations)
+    </div>
+    <div class="card-body" style="padding:0;">
+        {% if recent %}
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Sport</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent %}
+                    <tr>
+                        <td><strong>{{ r['student_name'] }}</strong></td>
+                        <td>{{ r['sport_name'] }}</td>
+                        <td>
+                            <span class="badge-status badge-{{ r['payment_status'] }}">
+                                {{ r['payment_status'] }}
+                            </span>
+                        </td>
+                        <td style="color:var(--text-secondary); font-size:.85rem;">
+                            {{ r['registered_at'][:16] }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <h3>No activity yet</h3>
+                <p>Registrations will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

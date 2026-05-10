@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align:center;">
+    <h1><i class="bi bi-credit-card text-gradient"></i> Payment</h1>
+    <p>Complete your payment for <strong>{{ reg['sport_name'] }}</strong></p>
+</div>
+
+<div class="payment-card card">
+    <div class="card-body">
+        <div class="fee-amount">PKR {{ "%.0f"|format(reg['fee']) }}</div>
+        <div class="fee-label mb-3">Registration Fee</div>
+
+        <!-- QR Code -->
+        <div class="qr-container">
+            <img src="{{ url_for('static', filename='images/jazzcash_qr.png') }}"
+                 alt="JazzCash QR Code">
+            <div style="margin-top:1.5rem; text-align:left; background:var(--bg-card); padding:1rem; border-radius:var(--radius); border:1px solid var(--border);">
+                <p style="font-weight:700; margin-bottom:.5rem; color:var(--text-primary); font-size:.9rem;">
+                    <i class="bi bi-wallet2"></i> Pay to any of the following accounts:
+                </p>
+                <ul style="margin:0; padding-left:1.5rem; color:var(--text-secondary); font-size:.9rem; line-height:1.6;">
+                    {% set accounts = reg['jazzcash_accounts'].split('\n') if reg['jazzcash_accounts'] else ['0312-4567890 (Sports Day Fund)'] %}
+                    {% for account in accounts %}
+                        {% if account.strip() %}
+                            <li><strong>{{ account }}</strong></li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div style="background: var(--warning-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1.5rem; text-align: left; font-size: .9rem;">
+            <strong><i class="bi bi-info-circle"></i> How to Pay:</strong>
+            <ol style="margin: .5rem 0 0 1.25rem; line-height: 1.8;">
+                <li>Open your JazzCash app</li>
+                <li>Scan the QR code above or send to the account number</li>
+                <li>Send <strong>PKR {{ "%.0f"|format(reg['fee']) }}</strong></li>
+                <li>Copy the <strong>Transaction ID</strong> from JazzCash</li>
+                <li>Paste it below and submit</li>
+            </ol>
+        </div>
+
+        <!-- Transaction ID Form -->
+        <form method="POST" action="{{ url_for('payment', registration_id=reg['id']) }}" style="text-align:left;">
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label for="transaction_id" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                    <i class="bi bi-hash"></i> JazzCash Transaction ID
+                </label>
+                <input type="text" id="transaction_id" name="transaction_id"
+                       placeholder="e.g. TXN1234567890"
+                       value="{{ reg['payment_ref'] or '' }}"
+                       required
+                       style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius: var(--radius); font-size:.95rem;">
+            </div>
+            <button type="submit" class="btn-primary-custom" style="width:100%; justify-content:center;">
+                <i class="bi bi-send"></i> Submit Payment Reference
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

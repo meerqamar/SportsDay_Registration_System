@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Sport{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('admin_sports') }}" style="font-size:.9rem; margin-bottom:.5rem; display:inline-block;">
+        <i class="bi bi-arrow-left"></i> Back to Sports
+    </a>
+    <h1><i class="bi bi-{% if action == 'Add' %}plus-circle{% else %}pencil{% endif %} text-gradient"></i> {{ action }} Sport</h1>
+</div>
+
+<div class="card" style="max-width:700px;">
+    <div class="card-body">
+        <form method="POST"
+              action="{% if action == 'Edit' %}{{ url_for('admin_edit_sport', sport_id=sport['id']) }}{% else %}{{ url_for('admin_add_sport') }}{% endif %}"
+              id="sportForm">
+
+            <div class="form-group" style="margin-bottom:1.25rem;">
+                <label for="name" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                    Sport Name <span style="color:var(--danger);">*</span>
+                </label>
+                <input type="text" id="name" name="name" required
+                       value="{{ sport['name'] if sport else '' }}"
+                       placeholder="e.g. Cricket"
+                       style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem;">
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.25rem;">
+                <label for="description" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                    Description
+                </label>
+                <textarea id="description" name="description" rows="2"
+                          placeholder="Brief description of the sport"
+                          style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem; resize:vertical;">{{ sport['description'] if sport else '' }}</textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.25rem;">
+                <label for="rules" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                    Rules & Regulations
+                </label>
+                <textarea id="rules" name="rules" rows="5"
+                          placeholder="Enter rules (one per line)"
+                          style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem; resize:vertical;">{{ sport['rules'] if sport else '' }}</textarea>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
+                <div class="form-group">
+                    <label for="fee" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                        Fee (PKR) <span style="color:var(--danger);">*</span>
+                    </label>
+                    <input type="number" id="fee" name="fee" min="0" step="50" required
+                           value="{{ sport['fee'] if sport else '0' }}"
+                           style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem;">
+                </div>
+                <div class="form-group">
+                    <label for="max_players" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                        Max Players <span style="color:var(--danger);">*</span>
+                    </label>
+                    <input type="number" id="max_players" name="max_players" min="1" required
+                           value="{{ sport['max_players'] if sport else '20' }}"
+                           style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem;">
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
+                <div class="form-group">
+                    <label for="venue" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                        Venue
+                    </label>
+                    <input type="text" id="venue" name="venue"
+                           value="{{ sport['venue'] if sport else '' }}"
+                           placeholder="e.g. Main Ground"
+                           style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem;">
+                </div>
+                <div class="form-group">
+                    <label for="event_date" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                        Event Date
+                    </label>
+                    <input type="date" id="event_date" name="event_date"
+                           value="{{ sport['event_date'] if sport else '' }}"
+                           style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem;">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1.5rem;">
+                <label for="jazzcash_accounts" style="font-weight:600; font-size:.85rem; display:block; margin-bottom:.4rem;">
+                    JazzCash QR Accounts (Bonus Feature)
+                </label>
+                <textarea id="jazzcash_accounts" name="jazzcash_accounts" rows="2"
+                          placeholder="e.g. 0312-4567890 (Sports Day Fund)&#10;0300-1234567 (Ali Ahmed)"
+                          style="width:100%; padding:.7rem 1rem; border:2px solid var(--border); border-radius:var(--radius); font-size:.95rem; resize:vertical;">{{ sport['jazzcash_accounts'] if sport else '0312-4567890 (Sports Day Fund)' }}</textarea>
+                <small style="color:var(--text-secondary); font-size:.8rem;">Enter multiple accounts, one per line.</small>
+            </div>
+
+            <div style="display:flex; gap:.75rem;">
+                <button type="submit" class="btn-primary-custom">
+                    <i class="bi bi-check-lg"></i> {{ action }} Sport
+                </button>
+                <a href="{{ url_for('admin_sports') }}" class="btn-outline-custom">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

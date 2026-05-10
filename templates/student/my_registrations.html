@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}My Registrations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clipboard-check text-gradient"></i> My Registrations</h1>
+    <p>View and manage your sports registrations</p>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0;">
+        {% if registrations %}
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Sport</th>
+                            <th>Fee</th>
+                            <th>Venue</th>
+                            <th>Event Date</th>
+                            <th>Transaction ID</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in registrations %}
+                        <tr>
+                            <td><strong>{{ r['sport_name'] }}</strong></td>
+                            <td>PKR {{ "%.0f"|format(r['fee']) }}</td>
+                            <td>{{ r['venue'] or 'TBA' }}</td>
+                            <td>{{ r['event_date'] or 'TBA' }}</td>
+                            <td>
+                                {% if r['payment_ref'] %}
+                                    <code style="background: var(--bg-body); padding:.2rem .5rem; border-radius:4px; font-size:.8rem;">
+                                        {{ r['payment_ref'] }}
+                                    </code>
+                                {% else %}
+                                    <span style="color: var(--text-muted);">Not submitted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge-status badge-{{ r['payment_status'] }}">
+                                    {% if r['payment_status'] == 'pending' %}<i class="bi bi-hourglass-split"></i>
+                                    {% elif r['payment_status'] == 'approved' %}<i class="bi bi-check-circle"></i>
+                                    {% else %}<i class="bi bi-x-circle"></i>
+                                    {% endif %}
+                                    {{ r['payment_status'] }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if r['payment_status'] == 'pending' %}
+                                    <div style="display:flex; gap:.4rem; flex-wrap:wrap;">
+                                        {% if not r['payment_ref'] %}
+                                            <a href="{{ url_for('payment', registration_id=r['id']) }}"
+                                               class="btn-success-sm">
+                                                <i class="bi bi-credit-card"></i> Pay
+                                            </a>
+                                        {% endif %}
+                                        <form method="POST"
+                                              action="{{ url_for('cancel_registration', registration_id=r['id']) }}"
+                                              class="confirm-cancel" style="display:inline;">
+                                            <button type="submit" class="btn-danger-sm">
+                                                <i class="bi bi-x-lg"></i> Cancel
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% else %}
+                                    <span style="color: var(--text-muted); font-size:.8rem;">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <h3>No registrations yet</h3>
+                <p>You haven't registered for any sports events.</p>
+                <a href="{{ url_for('browse_sports') }}" class="btn-primary-custom mt-2">
+                    <i class="bi bi-trophy"></i> Browse Sports
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Manage Sports{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <h1><i class="bi bi-trophy text-gradient"></i> Manage Sports</h1>
+        <p>Add, edit, toggle, or delete sports events</p>
+    </div>
+    <a href="{{ url_for('admin_add_sport') }}" class="btn-primary-custom">
+        <i class="bi bi-plus-lg"></i> Add New Sport
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body" style="padding:0;">
+        {% if sports %}
+            <div class="table-responsive">
+                <table class="table-modern">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Fee</th>
+                            <th>Max Players</th>
+                            <th>Venue</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Registrations</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sport in sports %}
+                        <tr>
+                            <td><strong>{{ sport['name'] }}</strong></td>
+                            <td>PKR {{ "%.0f"|format(sport['fee']) }}</td>
+                            <td>{{ sport['max_players'] }}</td>
+                            <td>{{ sport['venue'] or 'TBA' }}</td>
+                            <td>{{ sport['event_date'] or 'TBA' }}</td>
+                            <td>
+                                {% if sport['is_active'] %}
+                                    <span class="badge-status badge-active">
+                                        <i class="bi bi-check-circle"></i> Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge-status badge-inactive">
+                                        <i class="bi bi-pause-circle"></i> Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="font-weight:600;">{{ reg_counts.get(sport['id'], 0) }}</span>
+                            </td>
+                            <td>
+                                <div style="display:flex; gap:.3rem; flex-wrap:wrap;">
+                                    <a href="{{ url_for('admin_edit_sport', sport_id=sport['id']) }}"
+                                       class="btn-success-sm" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <!-- Toggle Active/Inactive -->
+                                    <form method="POST"
+                                          action="{{ url_for('admin_toggle_sport', sport_id=sport['id']) }}"
+                                          style="display:inline;">
+                                        <button type="submit"
+                                                class="btn-success-sm"
+                                                style="background: {% if sport['is_active'] %}var(--warning){% else %}var(--success){% endif %};"
+                                                title="{% if sport['is_active'] %}Deactivate{% else %}Activate{% endif %}">
+                                            <i class="bi bi-{% if sport['is_active'] %}pause{% else %}play{% endif %}-circle"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Delete (only if no registrations) -->
+                                    {% if reg_counts.get(sport['id'], 0) == 0 %}
+                                        <form method="POST"
+                                              action="{{ url_for('admin_delete_sport', sport_id=sport['id']) }}"
+                                              class="confirm-delete" style="display:inline;">
+                                            <button type="submit" class="btn-danger-sm" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <button class="btn-danger-sm" disabled
+                                                title="Cannot delete: has registrations"
+                                                style="opacity:.4; cursor:not-allowed;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🏅</div>
+                <h3>No sports added yet</h3>
+                <p>Click "Add New Sport" to create your first event.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

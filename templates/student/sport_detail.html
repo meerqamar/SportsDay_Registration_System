@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ sport['name'] }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{{ url_for('browse_sports') }}" style="font-size:.9rem; margin-bottom:.5rem; display:inline-block;">
+        <i class="bi bi-arrow-left"></i> Back to Sports
+    </a>
+    <h1>{{ sport['name'] }}</h1>
+</div>
+
+<div class="row g-4">
+    <!-- Sport Details -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> About This Sport
+            </div>
+            <div class="card-body">
+                {% if sport['description'] %}
+                    <p style="font-size: 1.05rem; margin-bottom: 1.5rem; color: var(--text-secondary);">
+                        {{ sport['description'] }}
+                    </p>
+                {% endif %}
+
+                {% if sport['rules'] %}
+                    <h5 style="font-weight:700; margin-bottom:.75rem;">
+                        <i class="bi bi-book"></i> Rules & Regulations
+                    </h5>
+                    <div style="background: var(--bg-body); padding: 1.25rem; border-radius: var(--radius); font-size: .95rem; line-height: 1.8; white-space: pre-line;">{{ sport['rules'] }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar — Registration -->
+    <div class="col-lg-4">
+        <div class="card" style="position: sticky; top: 80px;">
+            <div class="card-body" style="text-align:center;">
+                <div class="sport-fee" style="font-size: 2rem; margin-bottom: .5rem;">
+                    PKR {{ "%.0f"|format(sport['fee']) }}
+                </div>
+                <p style="color: var(--text-secondary); font-size: .85rem; margin-bottom: 1.5rem;">
+                    Registration Fee
+                </p>
+
+                <div style="display:flex; flex-direction:column; gap:.75rem; margin-bottom:1.5rem; text-align:left;">
+                    <div style="display:flex; align-items:center; gap:.5rem; font-size:.9rem;">
+                        <i class="bi bi-geo-alt" style="color:var(--primary);"></i>
+                        <span>{{ sport['venue'] or 'TBA' }}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:.5rem; font-size:.9rem;">
+                        <i class="bi bi-calendar3" style="color:var(--primary);"></i>
+                        <span>{{ sport['event_date'] or 'TBA' }}</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:.5rem; font-size:.9rem;">
+                        <i class="bi bi-people" style="color:var(--primary);"></i>
+                        <span>{{ slots_remaining }} of {{ sport['max_players'] }} slots remaining</span>
+                    </div>
+                </div>
+
+                {% if already_registered %}
+                    <div class="badge-status badge-approved" style="width:100%; justify-content:center; padding:.6rem;">
+                        <i class="bi bi-check-circle"></i> You are already registered
+                    </div>
+                {% elif slots_remaining <= 0 %}
+                    <div class="badge-status badge-rejected" style="width:100%; justify-content:center; padding:.6rem;">
+                        <i class="bi bi-x-circle"></i> No slots available
+                    </div>
+                {% elif not sport['is_active'] %}
+                    <div class="badge-status badge-inactive" style="width:100%; justify-content:center; padding:.6rem;">
+                        <i class="bi bi-pause-circle"></i> Registration closed
+                    </div>
+                {% else %}
+                    <form method="POST" action="{{ url_for('sport_detail', sport_id=sport['id']) }}">
+                        <button type="submit" class="btn-primary-custom" style="width:100%; justify-content:center;">
+                            <i class="bi bi-lightning"></i> Register Now
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
